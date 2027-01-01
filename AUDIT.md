@@ -80,3 +80,20 @@ Flaws 2, 3 and 4 are small edits to `app.py` that would improve the live link wh
 5. Meet speed targets, test 5 files, write README, push the branch.
 
 **Stopped here for your approval.**
+
+## After the rebuild
+Measured the same day on the laptop, serving the production build with its headers. The new site is not deployed, so there are no live figures.
+
+| What | Before (laptop) | Before (live) | After (laptop) | Target |
+|---|---|---|---|---|
+| Lighthouse mobile performance, median of 3 | 21 | 25 | 100 | 90+ met |
+| Lighthouse accessibility | 98 | 98 | 100 | 90+ met |
+| Largest contentful paint | 17.0 s | 7.5 s | 0.97 s | under 2.5 s met |
+| Layout shift | 0.28 | 0.40 | 0.00 | under 0.1 met |
+| Downloaded on first view | 9.9 MB | 1.1 MB | 12 KB | |
+| Charts visible on the throttled phone size | 18.9 s | not measured | 0.76 s | |
+| 50,000 rows shown / filtered | not possible | not possible | 1.1 s / 48 ms | under 10 s / 500 ms met |
+
+- The first filter on the throttled phone size took 1.8 s, because the sample rows download then.
+- Still not measured: a real phone, a live host, browsers other than Chrome.
+- The 50,000 row file had six columns; wider files will be slower.
