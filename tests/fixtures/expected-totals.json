@@ -1,0 +1,16 @@
+{
+  "rows": 9800,
+  "totalSales": 2261536.7827,
+  "orders": 4922,
+  "byCategory": {
+    "Furniture": 728658.5757,
+    "Office Supplies": 705422.334,
+    "Technology": 827455.873
+  },
+  "byRegion": {
+    "Central": 492646.9132,
+    "East": 669518.726,
+    "South": 389151.459,
+    "West": 710219.6845
+  }
+}
