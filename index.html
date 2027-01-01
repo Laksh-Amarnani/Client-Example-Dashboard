@@ -11,18 +11,23 @@
     <header>
       <img src="/logo.svg" alt="" width="40" height="40" />
       <h1>%CLIENT%</h1>
+      <button type="button" class="primary" id="upload">Use your own file</button>
+      <input type="file" id="file" accept=".csv" hidden />
     </header>
     <main>
+      <p class="note">Your file stays on this device. Nothing is uploaded. You can also drop a file anywhere on this page.</p>
       <p class="note" id="source"><strong>Sample data.</strong> A retail shop's sales.</p>
+      <button type="button" id="back" hidden>Back to sample</button>
       <noscript><p class="note">Turn on JavaScript to filter, search or use your own file.</p></noscript>
       <p class="note" id="message" role="status" aria-live="polite"></p>
+      <button type="button" id="cancel" hidden>Cancel</button>
 
       <form class="panel controls" id="filters">
         <label data-for="date">From<input type="date" name="from" min="%MIN%" max="%MAX%" /></label>
         <label data-for="date">To<input type="date" name="to" min="%MIN%" max="%MAX%" /></label>
         <label data-for="category">Category<select name="category">%CATEGORIES%</select></label>
         <label data-for="region">Region<select name="region">%REGIONS%</select></label>
-        <label>Clear<button type="reset">Clear filters</button></label>
+        <label>Clear<button type="button" id="clear">Clear filters</button></label>
       </form>
       <div class="panel" id="nothing" hidden><p>No rows match these filters. Use "Clear filters".</p></div>
 
