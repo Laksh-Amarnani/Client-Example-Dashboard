@@ -114,13 +114,20 @@ function adopt(view: View) {
   show(view);
 }
 
+function update(target: HTMLElement, html: string) {
+  const next = document.createElement("template");
+  next.innerHTML = html;
+  if (next.innerHTML !== target.innerHTML) target.replaceChildren(next.content);
+}
+
 function show(view: View) {
   const f = formats(brand.locale, brand.currency, view.symbol);
   const empty = view.summary.records === 0;
   $("nothing").hidden = !empty;
   $("results").hidden = empty;
-  $("cards").innerHTML = render.cards(view, f);
-  $("charts").innerHTML = render.insightList(view) + render.charts(view, f);
+  // Replaced only when different, so searching and paging do not replay the animations.
+  update($("cards"), render.cards(view, f));
+  update($("charts"), render.insightList(view) + render.charts(view, f));
   $("table").innerHTML = render.table(view);
   $("page").textContent = render.pageLabel(view, f);
   $<HTMLButtonElement>("prev").disabled = view.table.page <= 1;
