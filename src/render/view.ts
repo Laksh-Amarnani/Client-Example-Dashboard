@@ -14,8 +14,11 @@ const ICONS = [
   "M12 2l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7L2 9.3l7-.8z",
 ];
 
+// Longest unbroken word, so the stylesheet can size a figure to fit its card.
+const widest = (value: string) => Math.min(30, Math.max(6, ...value.split(/\s+/).map((w) => w.length)));
+
 const card = (label: string, value: string, i: number, extra = "") =>
-  `<dl class="card t${i % 4}"><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[i % 4]}"/></svg>${esc(label)}</dt><dd>${esc(value)}</dd>${extra && `<dd class="spark">${extra}</dd>`}</dl>`;
+  `<dl class="card t${i % 4}"><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[i % 4]}"/></svg>${esc(label)}</dt><dd class="w${widest(value)}">${esc(value)}</dd>${extra && `<dd class="spark">${extra}</dd>`}</dl>`;
 
 function spark(view: View): string {
   const points = view.summary.series?.points ?? [];
@@ -53,6 +56,17 @@ const gradient = (id: string) =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="${id}-a"/><stop offset="1" class="${id}-b"/></linearGradient>`;
 const GRADIENTS = `<defs>${gradient("col")}${gradient("peak")}</defs>`;
 
+/** Three or four round values that span the data. */
+export function scale(low: number, high: number): number[] {
+  const top = high || (low < 0 ? 0 : 1);
+  for (let power = 10 ** Math.floor(Math.log10(top - low) - 1); ; power *= 10)
+    for (const step of [1, 2, 2.5, 5].map((n) => n * power)) {
+      const first = Math.floor(low / step);
+      const count = Math.ceil(top / step) - first;
+      if (count <= 3) return Array.from({ length: Math.max(count, 2) + 1 }, (_, i) => (first + i) * step);
+    }
+}
+
 function trend(view: View, f: Formats): string {
   const series = view.summary.series;
   if (!series || series.points.length < 2) return "";
@@ -61,7 +75,9 @@ function trend(view: View, f: Formats): string {
   const values = points.map((p) => p.total);
   const low = values.reduce((a, b) => Math.min(a, b), 0);
   const high = values.reduce((a, b) => Math.max(a, b), 0);
-  const y = (v: number) => 196 - ((v - low) / (high - low || 1)) * 192;
+  const ticks = scale(low, high);
+  const [floor, ceiling] = [ticks[0], ticks[ticks.length - 1]];
+  const y = (v: number) => 190 - ((v - floor) / (ceiling - floor)) * 180;
   const best = points.reduce((a, b) => (b.total > a.total ? b : a));
   const title = `Sales by ${unit}, ${label(points[0].start)} to ${label(points[points.length - 1].start)}`;
   const peak = `Highest: ${f.money(best.total)} (${unit === "week" ? "week of " : ""}${label(best.start)})`;
@@ -69,12 +85,15 @@ function trend(view: View, f: Formats): string {
   const columns = points
     .map((p, i) => {
       const [top, bottom] = [Math.min(y(p.total), y(0)), Math.max(y(p.total), y(0))];
-      return `<rect${p === best ? ' class="best"' : ""} x="${(i * slot + slot * 0.18).toFixed(1)}" y="${top.toFixed(1)}" width="${(slot * 0.64).toFixed(1)}" height="${(bottom - top).toFixed(1)}"/>`;
+      const tip = `${unit === "week" ? "Week of " : ""}${label(p.start)}: ${f.money(p.total)}`;
+      // The clear full-height strip makes short months easy to tap.
+      return `<g data-tip="${esc(tip)}"><rect class="hit" x="${(i * slot).toFixed(1)}" width="${slot.toFixed(1)}" height="200"/><rect class="bar${p === best ? " best" : ""}" x="${(i * slot + slot * 0.18).toFixed(1)}" y="${top.toFixed(1)}" width="${(slot * 0.64).toFixed(1)}" height="${(bottom - top).toFixed(1)}"/></g>`;
     })
     .join("");
   return `<section class="panel wide"><h2>Sales over time</h2><p class="note"><span class="key"></span>${esc(peak)}</p>
-<svg class="trend" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="${esc(`${title}. ${peak}`)}">${GRADIENTS}${columns}</svg>
-<div class="axis"><span>${esc(label(points[0].start))}</span><span>${esc(label(points[points.length - 1].start))}</span></div></section>`;
+<div class="plot"><div class="scale" aria-hidden="true">${[...ticks].reverse().map((t) => `<span>${esc(f.short(t))}</span>`).join("")}</div><div class="plot-body">
+<svg class="trend" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="${esc(`${title}. ${peak}`)}">${GRADIENTS}${ticks.map((t) => `<line x1="0" x2="1000" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/>`).join("")}${columns}</svg>
+<div class="axis"><span>${esc(label(points[0].start))}</span><span>${esc(label(points[points.length - 1].start))}</span></div></div></div></section>`;
 }
 
 // A ring for the share of each category; bars when returns make shares meaningless.

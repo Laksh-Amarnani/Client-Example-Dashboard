@@ -32,6 +32,18 @@ test("neutralises formulas in the download but not negative numbers", () => {
   expect(out).toContain(`'=1+1,-5,"say ""hi"", @x"`);
 });
 
+test("labels the chart with three or four round values", () => {
+  expect(render.scale(0, 117938)).toEqual([0, 50000, 100000, 150000]);
+  expect(render.scale(-40, 90)).toEqual([-50, 0, 50, 100]);
+  for (const [low, high] of [[0, 0], [0, 1], [0, 7], [0, 123456789], [-5, 0], [-900, 20]]) {
+    const ticks = render.scale(low, high);
+    expect(ticks.length).toBeGreaterThanOrEqual(3);
+    expect(ticks.length).toBeLessThanOrEqual(4);
+    expect(ticks[0]).toBeLessThanOrEqual(low);
+    expect(ticks.at(-1)).toBeGreaterThanOrEqual(high);
+  }
+});
+
 test("escapes file text before it reaches the page", () => {
   const view = new Session(readCsv('Product,Sales\n"<img src=x onerror=alert(1)>",5\nb,2')).view(NO_FILTERS);
   const f = formats("en-US", "USD");

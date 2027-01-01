@@ -70,6 +70,7 @@ function receive(from: Worker, reply: Reply) {
     worker?.terminate();
     worker = candidate.worker;
     $("source").textContent = `Your file: ${candidate.name}`;
+    useOwnTitle();
     $("back").hidden = false;
     candidate = null;
     $("sheets").hidden = true;
@@ -85,6 +86,52 @@ function receive(from: Worker, reply: Reply) {
 }
 
 let shown: View | null = null;
+
+const OWN_TITLE = "Your Sales Dashboard";
+const title = $("title");
+const retitle = () => (document.title = title.textContent!);
+
+/** The demo shop's name does not belong on someone else's data. "Back to sample" reloads, which restores it. */
+function useOwnTitle() {
+  if (title.isContentEditable) return; // keep the visitor's own wording for the next file
+  title.textContent = OWN_TITLE;
+  title.contentEditable = "plaintext-only";
+  title.title = "Click to rename";
+  retitle();
+}
+title.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  title.blur();
+});
+title.addEventListener("blur", () => {
+  if (!title.isContentEditable) return;
+  title.textContent = title.textContent!.trim() || OWN_TITLE;
+  retitle();
+});
+
+const tip = $("tip");
+function point(e: PointerEvent) {
+  const hit = (e.target as Element).closest?.("[data-tip]");
+  if (!hit) {
+    if (e.type === "pointerdown" || e.pointerType === "mouse") tip.hidden = true;
+    return;
+  }
+  tip.textContent = hit.getAttribute("data-tip");
+  tip.hidden = false;
+  const box = hit.getBoundingClientRect();
+  const left = box.left + box.width / 2 - tip.offsetWidth / 2;
+  tip.style.left = `${Math.max(4, Math.min(left, document.documentElement.clientWidth - tip.offsetWidth - 4))}px`;
+  tip.style.top = `${Math.max(4, e.clientY - tip.offsetHeight - 14)}px`;
+}
+document.addEventListener("pointermove", point);
+document.addEventListener("pointerdown", point);
+document.addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+
+$("filters-toggle").addEventListener("click", () => {
+  const open = form.classList.toggle("open");
+  $("filters-toggle").setAttribute("aria-expanded", String(open));
+});
 
 function remap(options: Options) {
   filters = { ...NO_FILTERS };

@@ -28,6 +28,8 @@ test("shows the sample without scripts", async ({ browser }) => {
 
 test("fits a phone, filters and downloads", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await expect(page.locator("#filters")).toBeHidden();
+  await page.click("#filters-toggle");
   await page.selectOption('#filters select[name="region"]', "West");
   await expect(page.locator("#cards")).toContainText("$710,220");
   const download = page.waitForEvent("download");
@@ -70,6 +72,8 @@ test("file with no dates", async ({ page }) => {
   await upload(page, fixture("no-dates.csv"));
   await expect(page.locator("#cards")).toContainText("$550");
   await expect(page.locator("#charts")).not.toContainText("Sales over time");
+  await page.click("#filters-toggle");
+  await expect(page.locator('#filters select[name="category"]')).toBeVisible();
   await expect(page.locator('input[name="from"]')).toBeHidden();
 });
 
@@ -81,6 +85,61 @@ test("unusual headings can be corrected", async ({ page }) => {
   await expect(page.locator("#cards")).toContainText("$350");
   await page.selectOption('#columns select[name="sales"]', "");
   await expect(page.locator("#cards")).toContainText("Rows");
+});
+
+for (const width of [375, 768, 1024, 1440]) {
+  test(`layout holds at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const check = async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      // A figure without spaces must sit on one line, inside its card.
+      expect(
+        await page.locator("#cards dd:not(.spark)").evaluateAll((all) =>
+          all.filter((dd) => {
+            const lines = dd.getBoundingClientRect().height / parseFloat(getComputedStyle(dd).lineHeight);
+            return dd.scrollWidth > dd.clientWidth || (!dd.textContent!.includes(" ") && lines > 1.5);
+          }).map((dd) => dd.textContent),
+        ),
+      ).toEqual([]);
+    };
+    await check();
+    if (width < 768) await page.click("#filters-toggle");
+    else {
+      await expect(page.locator("#filters-toggle")).toBeHidden();
+      const tops = await page.locator("#filters input, #filters select").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+      expect(new Set(tops).size).toBe(1);
+    }
+    const order = await page.locator("#cards, #charts > .panel, #table").evaluateAll((all) => all.map((el) => el.querySelector("h2")?.textContent ?? el.id));
+    expect(order.slice(0, 3)).toEqual(["cards", "What stands out", "Sales over time"]);
+    expect(order.at(-1)).toBe("table");
+    expect(await page.locator(".scale span").count()).toBeGreaterThanOrEqual(3);
+    expect(await page.locator(".scale span").count()).toBeLessThanOrEqual(4);
+
+    const month = page.locator(".trend g").last();
+    await month.hover();
+    await expect(page.locator("#tip")).toContainText("Dec");
+    await page.locator("h2").first().click();
+    await expect(page.locator("#tip")).toBeHidden();
+    await month.tap();
+    await expect(page.locator("#tip")).toContainText("$");
+
+    // Large rupee figures are the widest the cards have to hold.
+    await upload(page, csv("crore.csv", "Order ID,Product,Category,Sales\nA,Pen,Stationery,₹12345678901\nB,Ink,Stationery,₹5"));
+    await expect(page.locator("#title")).toHaveText("Your Sales Dashboard");
+    await expect(page.locator("#cards")).toContainText("₹12,34,56,78,906");
+    await check();
+  });
+}
+
+test("the title can be renamed and comes back for the sample", async ({ page }) => {
+  const demo = await page.locator("#title").textContent();
+  await upload(page, fixture("messy.csv"));
+  await expect(page.locator("#title")).toHaveText("Your Sales Dashboard");
+  await page.locator("#title").fill("Corner Shop");
+  await page.locator("#title").press("Enter");
+  await expect(page).toHaveTitle("Corner Shop");
+  await page.click("#back");
+  await expect(page.locator("#title")).toHaveText(demo!);
 });
 
 const big = () =>
@@ -97,6 +156,7 @@ test("50,000 rows, and cancel keeps the sample", async ({ page }) => {
   await upload(page, big());
   await expect(page.locator("#cards")).toContainText("$500,000", { timeout: 20_000 });
   console.log(`50,000 rows shown in ${Date.now() - start} ms`);
+  await page.click("#filters-toggle");
   start = Date.now();
   await page.selectOption('#filters select[name="region"]', "R1");
   await expect(page.locator("#cards")).toContainText("$125,000");

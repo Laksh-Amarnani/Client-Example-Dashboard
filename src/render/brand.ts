@@ -10,5 +10,6 @@ export function contrastOnWhite(hex: string): number {
 
 export function brandCss(mainColor: string): string {
   if (contrastOnWhite(mainColor) < 4.5) throw new Error(`mainColor ${mainColor} is too pale to read on white`);
-  return `:root { --main: ${mainColor}; }`;
+  const widths = Array.from({ length: 25 }, (_, i) => `.w${i + 6} { --ch: ${i + 6}; }`).join("");
+  return `:root { --main: ${mainColor}; }${widths}`;
 }

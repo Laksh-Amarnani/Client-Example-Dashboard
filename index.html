@@ -11,7 +11,7 @@
     <header>
       <div class="brand">
         <img src="/logo.svg" alt="" width="40" height="40" />
-        <h1>%CLIENT%</h1>
+        <h1 id="title">%CLIENT%</h1>
       </div>
       <button type="button" class="primary" id="upload">Use your own file</button>
       <input type="file" id="file" accept=".csv,.xlsx" hidden />
@@ -35,12 +35,13 @@
         <div class="controls" id="columns"></div>
       </details>
 
-      <form class="panel controls" id="filters">
+      <button type="button" id="filters-toggle" aria-expanded="false" aria-controls="filters">Filters</button>
+      <form class="panel" id="filters">
         <label data-for="date">From<input type="date" name="from" min="%MIN%" max="%MAX%" /></label>
         <label data-for="date">To<input type="date" name="to" min="%MIN%" max="%MAX%" /></label>
         <label data-for="category">Category<select name="category">%CATEGORIES%</select></label>
         <label data-for="region">Region<select name="region">%REGIONS%</select></label>
-        <button type="button" id="clear">Clear filters</button>
+        <button type="button" id="clear" aria-label="Clear filters">Clear</button>
       </form>
       <div class="panel" id="nothing" hidden><p>No rows match these filters. Use "Clear filters".</p></div>
 
@@ -65,6 +66,7 @@
     </main>
     <footer>%CREDIT%</footer>
     </div>
+    <div id="tip" role="status" hidden></div>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>
