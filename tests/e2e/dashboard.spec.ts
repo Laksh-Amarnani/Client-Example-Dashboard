@@ -50,12 +50,13 @@ test("retail sales file", async ({ page }) => {
 
 test("messy file, as csv and as a two sheet workbook", async ({ page }) => {
   await upload(page, fixture("messy.csv"));
-  await expect(page.locator("#cards")).toContainText("₹123,707");
+  await expect(page.locator("#cards")).toContainText("₹1,23,707");
   await page.click("#yours summary");
   await expect(page.locator("#notes")).toContainText("1 total row was left out");
   await expect(page.locator("#notes")).toContainText("1 repeated row was removed");
+  await expect(page.locator("#notes")).toContainText("1 row with a blank or unreadable amount was left out");
   await page.check("#repeats");
-  await expect(page.locator("#cards")).toContainText("₹123,907");
+  await expect(page.locator("#cards")).toContainText("₹1,23,907");
 
   const book = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["Item", "Sales"], ["Rice", 120], ["Soap", 30]]), "April");

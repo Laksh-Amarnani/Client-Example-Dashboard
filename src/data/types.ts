@@ -50,6 +50,8 @@ export interface Group {
 export interface Summary {
   records: number;
   totalSales: number | null;
+  /** Records with an amount; blank ones are not counted. */
+  priced: number;
   orders: number | null;
   average: number | null;
   top: { kind: "category" | "product"; name: string } | null;

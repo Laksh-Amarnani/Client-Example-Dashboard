@@ -94,10 +94,10 @@ export function timeSeries(records: SalesRecord[]): Summary["series"] {
 }
 
 export function summarise(records: SalesRecord[], mapping: Mapping): Summary {
-  const hasSales = records.some((r) => r.sales !== null);
-  const totalSales = hasSales ? records.reduce((sum, r) => sum + (r.sales ?? 0), 0) : null;
-  const orders = mapping.order === null ? null : new Set(records.map((r) => r.order).filter(Boolean)).size || null;
-  const count = orders ?? records.length;
+  const priced = records.filter((r) => r.sales !== null);
+  const totalSales = priced.length ? priced.reduce((sum, r) => sum + r.sales!, 0) : null;
+  const orders = mapping.order === null ? null : new Set(priced.map((r) => r.order).filter(Boolean)).size || null;
+  const count = orders ?? priced.length;
   const byCategory = mapping.category === null ? [] : groupTotals(records, "category");
   const products = mapping.product === null ? [] : groupTotals(records, "product");
   const best = byCategory[0] ? ("category" as const) : ("product" as const);
@@ -106,6 +106,7 @@ export function summarise(records: SalesRecord[], mapping: Mapping): Summary {
   return {
     records: records.length,
     totalSales,
+    priced: priced.length,
     orders,
     average: totalSales === null || count === 0 ? null : totalSales / count,
     top: leader ? { kind: best, name: leader.name } : null,

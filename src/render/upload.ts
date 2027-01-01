@@ -45,6 +45,11 @@ export function notes(view: View): string {
       `repeated row was ${view.keepDuplicates ? "found and kept." : "removed."}`,
       `repeated rows were ${view.keepDuplicates ? "found and kept." : "removed."}`,
     ),
+    count(
+      report.noAmount,
+      "row with a blank or unreadable amount was left out of the order count and average.",
+      "rows with a blank or unreadable amount were left out of the order count and average.",
+    ),
     count(report.badDates, "date could not be read.", "dates could not be read."),
     count(report.badNumbers, "amount could not be read.", "amounts could not be read."),
     dateOrder?.ambiguous ? `Dates like 03/04 were read with the ${dateOrder.dayFirst ? "day" : "month"} first.` : "",

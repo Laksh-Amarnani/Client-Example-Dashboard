@@ -3,6 +3,7 @@ import { buildRecords, generalSummary, summarise, timeSeries } from "../../src/d
 import { cleanRows } from "../../src/data/clean";
 import { detectColumns, guessMapping } from "../../src/data/detect";
 import { readCsv } from "../../src/data/read";
+import { formats } from "../../src/render/format";
 import expectedText from "../fixtures/expected-totals.json?raw";
 import messy from "../fixtures/messy.csv?raw";
 import noDates from "../fixtures/no-dates.csv?raw";
@@ -40,6 +41,15 @@ test("totals the messy file by hand-checked figures", () => {
   expect(summary.totalSales).toBeCloseTo(123706.5, 2);
   expect(built.badDates).toBe(1);
   expect(built.currency).toBe("₹");
+});
+
+test("leaves blank amounts out of the count and average", () => {
+  const { summary } = analyse("Order ID,Product,Sales\nA,x,10\nB,y,\nC,z,20");
+  expect([summary.orders, summary.priced, summary.average]).toEqual([2, 2, 15]);
+});
+
+test("groups rupees the Indian way", () => {
+  expect(formats("en-US", "USD", "₹").money(124300)).toBe("₹1,24,300");
 });
 
 test("works without dates and multiplies price by quantity", () => {

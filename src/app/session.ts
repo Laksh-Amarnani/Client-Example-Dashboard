@@ -130,7 +130,12 @@ export class Session {
       summary,
       insights: insights(records, f.money),
       general: summary.totalSales === null ? generalSummary(this.columns, indices.map((i) => this.rows[i])) : null,
-      report: { ...this.report, badDates: this.built.badDates, badNumbers: this.built.badNumbers },
+      report: {
+        ...this.report,
+        badDates: this.built.badDates,
+        badNumbers: this.built.badNumbers,
+        noAmount: this.mapping.sales === null && !this.mapping.calculated ? 0 : this.built.records.filter((r) => r.sales === null).length,
+      },
       dateOrder: this.built.dateOrder,
       keepDuplicates: this.keepDuplicates,
       options: {

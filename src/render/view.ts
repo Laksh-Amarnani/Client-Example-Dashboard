@@ -1,4 +1,5 @@
 import type { View } from "../app/session";
+import { percent } from "../data/insights";
 import type { Group } from "../data/types";
 import type { Formats } from "./format";
 
@@ -37,7 +38,7 @@ export function cards(view: View, f: Formats): string {
   const unit = s.orders === null ? "record" : "order";
   return [
     card("Total sales", f.money(s.totalSales!), 0, spark(view)),
-    card(s.orders === null ? "Records" : "Orders", f.count(s.orders ?? s.records), 1),
+    card(s.orders === null ? "Records" : "Orders", f.count(s.orders ?? s.priced), 1),
     s.average === null ? "" : card(`Average per ${unit}`, f.money(s.average), 2),
     s.top && (mapping.category !== null || mapping.product !== null) ? card(`Top ${s.top.kind === "product" ? "item" : s.top.kind}`, s.top.name, 3) : "",
   ].join("");
@@ -91,7 +92,7 @@ function ring(title: string, groups: Group[], f: Formats): string {
     })
     .join("");
   const legend = shown
-    .map((g, i) => `<li><svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle class="s${i}" cx="4" cy="4" r="4"/></svg><span>${esc(g.name)}</span><strong>${esc(f.money(g.total))}</strong><small>${Math.round((g.total / total) * 100)}%</small></li>`)
+    .map((g, i) => `<li><svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle class="s${i}" cx="4" cy="4" r="4"/></svg><span>${esc(g.name)}</span><strong>${esc(f.money(g.total))}</strong><small>${esc(percent(g.total, total))}</small></li>`)
     .join("");
   return `<section class="panel"><h2>${esc(title)}</h2><div class="ring"><svg viewBox="0 0 42 42" aria-hidden="true">${arcs}</svg><ul>${legend}</ul></div></section>`;
 }
