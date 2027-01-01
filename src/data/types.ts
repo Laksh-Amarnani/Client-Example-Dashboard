@@ -9,6 +9,7 @@ export interface Column {
   name: string;
   type: ColumnType;
   blanks: number;
+  distinct: number;
 }
 
 /** Column index for each role, or null when there is none. */
