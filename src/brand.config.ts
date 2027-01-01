@@ -1,5 +1,5 @@
 export const brand = {
-  clientName: "Your Shop Name",
+  clientName: "Urban Basket",
   logo: "logo.svg", // file in public/
   mainColor: "#4f46e5",
   currency: "USD", // ISO code, e.g. INR
