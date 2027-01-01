@@ -66,7 +66,7 @@ All for visitors unless stated. Each line is a yes/no check.
 - **FR-01 Audit** (builder): `AUDIT.md` as in Section 2; nothing guessed; no code changed.
 - **FR-02 Sample:** shows on open with no click, labelled as sample; numbers and charts visible before data scripts run.
 - **FR-03 Privacy:** notice beside upload; no request carries file content.
-- **FR-10 Upload:** drag and drop or button; `.csv`/`.xlsx` to 20 MB and 200,000 rows; "Back to sample".
+- **FR-10 Upload:** drag and drop or button; `.csv`/`.xlsx` to 50 MB and 200,000 rows; "Back to sample".
 - **FR-11 Sheets:** picker when more than one non-empty sheet.
 - **FR-12 Large files:** worker with progress and working Cancel; Excel reader downloaded only for `.xlsx`.
 - **FR-13 Bad files:** wrong type, empty, header only, corrupt, locked or oversized gives a plain message; current view stays.
@@ -116,7 +116,7 @@ No database, so no database users. Sample data is public and ships with the site
 ## 12. Assumptions and open questions
 - Netlify by default; TypeScript, Vite, no UI framework. If the audit argues against a static app, revise these documents first.
 - Segment and sub-category charts and segment filter dropped.
-- USD, `en-US`, day first; limits 20 MB and 200,000 rows.
+- USD, `en-US`, day first; limits 50 MB and 200,000 rows.
 - Risk: duplicate removal may merge two real identical sales.
 - Sample check figures: 9,800 rows, sales 2,261,536.78, 4,922 orders.
 - Live site: https://client-example-dashboard.onrender.com/

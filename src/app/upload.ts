@@ -1,8 +1,8 @@
-export const MAX_BYTES = 20 * 1024 * 1024;
+export const MAX_BYTES = 50 * 1024 * 1024;
 
 export const MESSAGES: Record<string, string> = {
   type: "Please choose a CSV or Excel (.xlsx) file.",
-  size: "This file is larger than 20 MB. Try a shorter date range.",
+  size: "This file is larger than 50 MB. Try a shorter date range.",
   rows: "This file has more than 200,000 rows. Try splitting it into smaller files.",
   empty: "This file has no rows under its headings. The first row should hold headings, with data below.",
   corrupt: "This file could not be opened. Save it again and retry.",

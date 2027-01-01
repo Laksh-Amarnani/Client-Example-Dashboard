@@ -1,7 +1,7 @@
 # Notes 05: own files
 
 ## Flow
-`main.ts` checks name and size (`upload.ts`, 20 MB), starts a new worker for the file and swaps it in only on `ready`. Errors and Cancel terminate that worker, so the screen and the old data are untouched. A workbook with several sheets keeps the new worker waiting for `sheet`.
+`main.ts` checks name and size (`upload.ts`, 50 MB), starts a new worker for the file and swaps it in only on `ready`. Errors and Cancel terminate that worker, so the screen and the old data are untouched. A workbook with several sheets keeps the new worker waiting for `sheet`.
 
 ## Pieces
 - `src/data/xlsx.ts` with `xlsx` 0.20.3, installed from cdn.sheetjs.com (the npm registry copy is old). It is imported dynamically, so about 356 KB downloads only for `.xlsx` files.
@@ -17,7 +17,7 @@
 - "Back to sample" reloads the page.
 
 ## Limits
-200,000 rows (`MAX_ROWS`), 20 MB. The whole workbook is held in the worker while its dashboard is open.
+200,000 rows (`MAX_ROWS`), 50 MB. The whole workbook is held in the worker while its dashboard is open.
 
 ## Gotcha
 Headings must be in the first used row. A title above them is read as the heading row.

@@ -33,6 +33,6 @@ A colour too pale to read stops the build.
 - **GitHub Pages:** set `BASE_PATH=/<repo-name>/`. It cannot send the security headers, so the browser-enforced block on outgoing data is lost.
 
 ## Limits
-`.csv` and `.xlsx` up to 20 MB and 200,000 rows. Headings must be in the first row. Numbers written as `1.234,56` are not read. Tested in Chrome only.
+`.csv` and `.xlsx` up to 50 MB and 200,000 rows. Headings must be in the first row. Numbers written as `1.234,56` are not read. Tested in Chrome only.
 
 The original Streamlit version is `app.py` (`pip install -r requirements.txt`, then `streamlit run app.py`).
