@@ -12,7 +12,7 @@
       <img src="/logo.svg" alt="" width="40" height="40" />
       <h1>%CLIENT%</h1>
       <button type="button" class="primary" id="upload">Use your own file</button>
-      <input type="file" id="file" accept=".csv" hidden />
+      <input type="file" id="file" accept=".csv,.xlsx" hidden />
     </header>
     <main>
       <p class="note">Your file stays on this device. Nothing is uploaded. You can also drop a file anywhere on this page.</p>
@@ -21,6 +21,15 @@
       <noscript><p class="note">Turn on JavaScript to filter, search or use your own file.</p></noscript>
       <p class="note" id="message" role="status" aria-live="polite"></p>
       <button type="button" id="cancel" hidden>Cancel</button>
+      <div class="panel controls" id="sheets" hidden><label>Sheet<select id="sheet"></select></label></div>
+
+      <details class="panel" id="yours" hidden>
+        <summary>Check your columns and what was cleaned</summary>
+        <ul id="notes"></ul>
+        <p class="row" id="day-row"><span>Dates look wrong?</span><button type="button" id="swap">Swap day and month</button></p>
+        <p id="repeat-row"><label><input type="checkbox" id="repeats" /> Keep repeated rows</label></p>
+        <div class="controls" id="columns"></div>
+      </details>
 
       <form class="panel controls" id="filters">
         <label data-for="date">From<input type="date" name="from" min="%MIN%" max="%MAX%" /></label>

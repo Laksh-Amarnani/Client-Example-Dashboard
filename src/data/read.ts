@@ -4,7 +4,7 @@ import type { Dataset } from "./types";
 export const MAX_ROWS = 200_000;
 
 export class ReadError extends Error {
-  constructor(public code: "empty" | "rows" | "corrupt") {
+  constructor(public code: "empty" | "rows" | "corrupt" | "password") {
     super(code);
   }
 }
@@ -26,7 +26,12 @@ export function readCsv(input: string | ArrayBuffer | Uint8Array): Dataset {
   const { data, errors } = Papa.parse<string[]>(text, { skipEmptyLines: false });
   if (errors.some((e) => e.code === "MissingQuotes")) throw new ReadError("corrupt");
 
-  const [header = [], ...rows] = data;
+  return toDataset(data);
+}
+
+/** First row is the headings; shared by CSV and Excel. */
+export function toDataset([header = [], ...rows]: string[][]): Dataset {
+  while (rows.length && rows[rows.length - 1].every((c) => !c)) rows.pop();
   if (rows.length === 0) throw new ReadError("empty");
   if (rows.length > MAX_ROWS) throw new ReadError("rows");
 

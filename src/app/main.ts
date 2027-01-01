@@ -2,6 +2,7 @@ import "../styles.css";
 import "virtual:brand.css";
 import { brand } from "../brand.config";
 import { formats } from "../render/format";
+import { columnPicker, notes, toMapping } from "../render/upload";
 import * as render from "../render/view";
 import type { Reply, Request } from "../worker/worker";
 import { type Filters, NO_FILTERS, type Options, type View } from "./session";
@@ -39,6 +40,7 @@ function say(text: string, busy = false) {
 function drop() {
   candidate?.worker.terminate();
   candidate = null;
+  $("sheets").hidden = true;
 }
 
 function fail(from: Worker, code: string) {
@@ -58,19 +60,35 @@ function open(file: File) {
 function receive(from: Worker, reply: Reply) {
   if (reply.type === "error") return fail(from, reply.code);
   if (from === candidate?.worker) {
+    if (reply.type === "sheets") {
+      say("This file has several sheets. Choose one.", true);
+      $<HTMLSelectElement>("sheet").innerHTML = render.choices("Choose a sheet", reply.names);
+      $("sheets").hidden = false;
+      return;
+    }
     if (reply.type !== "ready") return;
     worker?.terminate();
     worker = candidate.worker;
     $("source").textContent = `Your file: ${candidate.name}`;
     $("back").hidden = false;
     candidate = null;
+    $("sheets").hidden = true;
+    $("yours").hidden = false;
     say("");
     return adopt(reply.view);
   }
   if (from !== worker || reply.id !== latest) return; // an older request
   if (reply.type === "csv") download(reply.csv);
+  else if (reply.type === "sheets") return;
   else if (reply.type === "ready") adopt(reply.view);
   else show(reply.view);
+}
+
+let shown: View | null = null;
+
+function remap(options: Options) {
+  filters = { ...NO_FILTERS };
+  send({ type: "remap", options });
 }
 
 /** New file or new column choices: filters start again. */
@@ -87,6 +105,12 @@ function adopt(view: View) {
   }
   (form.elements.namedItem("category") as HTMLSelectElement).innerHTML = render.choices("All categories", options.categories);
   (form.elements.namedItem("region") as HTMLSelectElement).innerHTML = render.choices("All regions", options.regions);
+  $("columns").innerHTML = columnPicker(view);
+  $("notes").innerHTML = notes(view);
+  shown = view;
+  $("day-row").hidden = view.dateOrder === null;
+  $("repeat-row").hidden = view.report.duplicates === 0;
+  $<HTMLInputElement>("repeats").checked = view.keepDuplicates;
   show(view);
 }
 
@@ -150,3 +174,15 @@ $("cancel").addEventListener("click", () => {
   say("");
 });
 $("back").addEventListener("click", () => location.reload());
+$("sheet").addEventListener("change", () => {
+  const name = $<HTMLSelectElement>("sheet").value;
+  if (!name || !candidate) return;
+  say(`Reading ${name}…`, true);
+  candidate.worker.postMessage({ type: "sheet", name, id: 0 });
+});
+$("columns").addEventListener("change", () => {
+  const values = Object.fromEntries([...$("columns").querySelectorAll("select")].map((s) => [s.name, s.value]));
+  remap({ mapping: toMapping(values, shown!.columns.map((c) => c.name)) });
+});
+$("swap").addEventListener("click", () => remap({ dayFirst: !shown!.dateOrder!.dayFirst }));
+$("repeats").addEventListener("change", () => remap({ keepDuplicates: $<HTMLInputElement>("repeats").checked }));
