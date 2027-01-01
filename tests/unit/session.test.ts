@@ -21,6 +21,8 @@ test("the demo dates run from 2022 to December 2025", () => {
   const { options, summary } = session.view(NO_FILTERS);
   expect([options.minDate.slice(0, 4), options.maxDate.slice(0, 7)]).toEqual(["2022", "2025-12"]);
   expect(summary.series?.points).toHaveLength(48);
+  const years = new Set(sample().rows.map((row) => row[0].split("-")[1]));
+  expect([...years].sort()).toEqual(["2022", "2023", "2024", "2025"]);
 });
 
 test("filters drive the figures; search drives the table", () => {

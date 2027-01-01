@@ -92,7 +92,7 @@ function trend(view: View, f: Formats): string {
     .join("");
   return `<section class="panel wide"><h2>Sales over time</h2><p class="note"><span class="key"></span>${esc(peak)}</p>
 <div class="plot"><div class="scale" aria-hidden="true">${[...ticks].reverse().map((t) => `<span>${esc(f.short(t))}</span>`).join("")}</div><div class="plot-body">
-<svg class="trend" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="${esc(`${title}. ${peak}`)}">${GRADIENTS}${ticks.map((t) => `<line x1="0" x2="1000" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/>`).join("")}${columns}</svg>
+<svg class="trend" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" tabindex="0" aria-label="${esc(`${title}. ${peak}. Arrow keys read each ${unit}.`)}">${GRADIENTS}${ticks.map((t) => `<line x1="0" x2="1000" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/>`).join("")}${columns}</svg>
 <div class="axis"><span>${esc(label(points[0].start))}</span><span>${esc(label(points[points.length - 1].start))}</span></div></div></div></section>`;
 }
 

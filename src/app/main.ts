@@ -111,22 +111,55 @@ title.addEventListener("blur", () => {
 });
 
 const tip = $("tip");
+function place(hit: Element, y: number) {
+  tip.textContent = hit.getAttribute("data-tip");
+  tip.hidden = false;
+  const box = hit.getBoundingClientRect();
+  const left = box.left + box.width / 2 - tip.offsetWidth / 2;
+  tip.style.left = `${Math.max(4, Math.min(left, document.documentElement.clientWidth - tip.offsetWidth - 4))}px`;
+  tip.style.top = `${Math.max(4, y - tip.offsetHeight - 14)}px`;
+}
 function point(e: PointerEvent) {
   const hit = (e.target as Element).closest?.("[data-tip]");
   if (!hit) {
     if (e.type === "pointerdown" || e.pointerType === "mouse") tip.hidden = true;
     return;
   }
-  tip.textContent = hit.getAttribute("data-tip");
-  tip.hidden = false;
-  const box = hit.getBoundingClientRect();
-  const left = box.left + box.width / 2 - tip.offsetWidth / 2;
-  tip.style.left = `${Math.max(4, Math.min(left, document.documentElement.clientWidth - tip.offsetWidth - 4))}px`;
-  tip.style.top = `${Math.max(4, e.clientY - tip.offsetHeight - 14)}px`;
+  place(hit, e.clientY);
 }
+
+// The keyboard walks the chart with the arrow keys, starting at the latest column.
+let at = 0;
+const focusedChart = () => (document.activeElement?.matches(".trend:focus-visible") ? document.activeElement : null);
+function step(chart: Element, index: number) {
+  const columns = chart.querySelectorAll("g[data-tip]");
+  at = Math.max(0, Math.min(index, columns.length - 1));
+  place(columns[at], columns[at].querySelector(".bar")!.getBoundingClientRect().top);
+}
+document.addEventListener("focusin", () => {
+  const chart = focusedChart();
+  if (chart) step(chart, Infinity);
+});
+document.addEventListener("focusout", () => (tip.hidden = true));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") tip.hidden = true;
+  const chart = document.activeElement?.closest(".trend");
+  const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: Infinity }[e.key];
+  if (!chart || next === undefined) return;
+  e.preventDefault();
+  step(chart, next);
+});
 document.addEventListener("pointermove", point);
 document.addEventListener("pointerdown", point);
-document.addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+document.addEventListener(
+  "scroll",
+  () => {
+    const chart = focusedChart(); // focusing can itself scroll the page
+    if (chart && !tip.hidden) step(chart, at); // move it with the column, but never reopen it
+    else tip.hidden = true;
+  },
+  { passive: true },
+);
 
 $("filters-toggle").addEventListener("click", () => {
   const open = form.classList.toggle("open");

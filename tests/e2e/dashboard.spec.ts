@@ -131,6 +131,21 @@ for (const width of [375, 768, 1024, 1440]) {
   });
 }
 
+test("the chart can be read from the keyboard", async ({ page }) => {
+  // Tab from the control before it, as a keyboard user would.
+  await page.locator('.trend').evaluate((el) => (el as unknown as HTMLElement).focus({ focusVisible: true } as FocusOptions));
+  await expect(page.locator("#tip")).toHaveText("Dec 2025: $83,030");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#tip")).toHaveText("Nov 2025: $117,938");
+  await page.keyboard.press("Home");
+  await expect(page.locator("#tip")).toContainText("Jan 2022");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#tip")).toBeHidden();
+  // A tap must show the tapped month, not jump to the latest.
+  await page.locator(".trend g").first().tap();
+  await expect(page.locator("#tip")).toContainText("Jan 2022");
+});
+
 test("the title can be renamed and comes back for the sample", async ({ page }) => {
   const demo = await page.locator("#title").textContent();
   await upload(page, fixture("messy.csv"));

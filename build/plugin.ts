@@ -17,10 +17,14 @@ export function sample(): Dataset {
   const dated = SHIPPED.indexOf("Order Date");
   const rows = data.rows.map((row) => keep.map((i) => row[i]));
   // The source file covers 2015 to 2018; the demo shows it as 2022 to 2025.
-  for (const row of rows)
+  const order = SHIPPED.indexOf("Order ID");
+  const later = (year: string) => String(Number(year) + 7);
+  for (const row of rows) {
+    row[order] = row[order].replace(/(?<=-)\d{4}(?=-)/, later);
     row[dated] = row[dated]
       .replace(/^29\/02/, "28/02") // not every shifted year is a leap year
-      .replace(/\d{4}$/, (year) => String(Number(year) + 7));
+      .replace(/\d{4}$/, later);
+  }
   return { columns: SHIPPED, rows };
 }
 
