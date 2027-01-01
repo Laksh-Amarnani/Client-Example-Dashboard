@@ -1,0 +1,9 @@
+Date,Item,Category,Region,Amount
+13/04/2026,Rice,Grocery,North,"₹1,23,456.50"
+03/04/2026,Soap,Care,South,Rs. 200
+,,,,
+03/04/2026,Soap,Care,South,Rs. 200
+05/04/2026,Oil,Grocery,North,(₹50)
+06/04/2026,Total,Care,South,₹100
+not a date,Rice,Grocery,North,
+Grand Total,,,,"₹1,23,706.50"
