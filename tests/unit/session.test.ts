@@ -17,6 +17,12 @@ test("the shipped sample keeps every row and matches the totals", () => {
   expect(sample().columns).not.toContain("Customer Name");
 });
 
+test("the demo dates run from 2022 to December 2025", () => {
+  const { options, summary } = session.view(NO_FILTERS);
+  expect([options.minDate.slice(0, 4), options.maxDate.slice(0, 7)]).toEqual(["2022", "2025-12"]);
+  expect(summary.series?.points).toHaveLength(48);
+});
+
 test("filters drive the figures; search drives the table", () => {
   const view = session.view({ ...NO_FILTERS, region: "West" });
   expect(view.summary.totalSales).toBeCloseTo(expected.byRegion.West, 2);

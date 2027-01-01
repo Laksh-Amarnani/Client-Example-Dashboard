@@ -14,7 +14,14 @@ const SHIPPED = ["Order ID", "Order Date", "Product Name", "Category", "Region",
 export function sample(): Dataset {
   const data = readCsv(readFileSync(new URL("../train.csv", import.meta.url)));
   const keep = SHIPPED.map((name) => data.columns.indexOf(name));
-  return { columns: SHIPPED, rows: data.rows.map((row) => keep.map((i) => row[i])) };
+  const dated = SHIPPED.indexOf("Order Date");
+  const rows = data.rows.map((row) => keep.map((i) => row[i]));
+  // The source file covers 2015 to 2018; the demo shows it as 2022 to 2025.
+  for (const row of rows)
+    row[dated] = row[dated]
+      .replace(/^29\/02/, "28/02") // not every shifted year is a leap year
+      .replace(/\d{4}$/, (year) => String(Number(year) + 7));
+  return { columns: SHIPPED, rows };
 }
 
 function fill(html: string): string {
@@ -24,6 +31,7 @@ function fill(html: string): string {
   const values: Record<string, string> = {
     CLIENT: render.esc(brand.clientName),
     CREDIT: render.esc(brand.credit),
+    SITE: render.esc(brand.siteUrl),
     MIN: view.options.minDate,
     MAX: view.options.maxDate,
     CATEGORIES: render.choices("All categories", view.options.categories),

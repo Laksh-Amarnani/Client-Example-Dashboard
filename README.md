@@ -20,9 +20,9 @@ npm run build      # output in dist/
 ```
 
 ## Set up for a new client
-1. Edit `src/brand.config.ts`: `clientName`, `mainColor`, `currency` (for example `INR`), `locale` (`en-IN` gives lakh grouping), `dayFirst`, `credit`.
+1. Edit `src/brand.config.ts`: `clientName`, `mainColor`, `currency` (for example `INR`), `locale` (`en-IN` gives lakh grouping), `dayFirst`, `credit`, `siteUrl`. Replace `public/preview.png` (1200×630), the picture shown when the link is shared.
 2. Replace `public/logo.svg`, or add another file and name it in `logo`.
-3. To change the sample, replace `train.csv` (keep the headings listed in `build/plugin.ts`), run `python scripts/check-totals.py`, and update the figures in `tests/e2e/dashboard.spec.ts`.
+3. To change the sample, replace `train.csv` (keep the headings listed in `build/plugin.ts`), run `python scripts/check-totals.py`, and update the figures in `tests/e2e/dashboard.spec.ts`. The build shifts the sample dates forward by 7 years.
 4. `npm run build`, then check with `node scripts/serve.mjs` at http://localhost:4179.
 
 A colour too pale to read stops the build.

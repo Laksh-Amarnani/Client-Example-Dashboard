@@ -5,7 +5,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const root = resolve("dist");
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
 const headers = Object.fromEntries(
   readFileSync(join(root, "_headers"), "utf8")
     .split(/\r?\n/)
