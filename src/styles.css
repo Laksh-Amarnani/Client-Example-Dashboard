@@ -34,9 +34,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
 .controls label { display: flex; flex-direction: column; font-size: 0.875rem; color: var(--soft); min-width: 0; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; }
-.card { margin: 0; }
+.card { margin: 0; padding: 0.75rem; }
 .card dt { color: var(--soft); }
-.card dd { margin: 0; font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 700; color: var(--main); overflow-wrap: anywhere; }
+.card dd { margin: 0; font-size: clamp(1.25rem, 5.5vw, 2rem); font-weight: 700; color: var(--main); overflow-wrap: anywhere; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.75rem; }
 .charts .panel { margin: 0; }
 .charts { margin-bottom: 0.75rem; }
@@ -56,5 +56,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 td.num, th.num { text-align: right; white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+td { min-width: 6rem; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; margin: 0.5rem 0; }
 [hidden] { display: none !important; }

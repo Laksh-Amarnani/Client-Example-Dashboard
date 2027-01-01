@@ -5,8 +5,10 @@ import type { Column, Group, Mapping, SalesRecord, Summary } from "./types";
 const DAY = 86_400_000;
 export const BLANK = "Not filled in";
 
-export function buildRecords(rows: string[][], mapping: Mapping, fallbackDayFirst = true) {
-  const order = mapping.date === null ? null : dateOrder(rows.map((r) => r[mapping.date!]), fallbackDayFirst);
+export function buildRecords(rows: string[][], mapping: Mapping, fallbackDayFirst = true, chosen: boolean | null = null) {
+  const found = mapping.date === null ? null : dateOrder(rows.map((r) => r[mapping.date!]), fallbackDayFirst);
+  // The visitor's choice wins over the guess.
+  const order = found && chosen !== null ? { ...found, dayFirst: chosen } : found;
   const currencies = new Set<string>();
   let badDates = 0;
   let badNumbers = 0;

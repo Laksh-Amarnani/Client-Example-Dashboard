@@ -4,13 +4,48 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Sales dashboard that runs in your browser." />
-    <title>Sales Dashboard</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <title>%CLIENT% - Sales Dashboard</title>
   </head>
   <body>
+    <header>
+      <img src="/logo.svg" alt="" width="40" height="40" />
+      <h1>%CLIENT%</h1>
+    </header>
     <main>
-      <h1>Sales Dashboard</h1>
-      <p>Your dashboard is on its way.</p>
+      <p class="note" id="source"><strong>Sample data.</strong> A retail shop's sales.</p>
+      <noscript><p class="note">Turn on JavaScript to filter, search or use your own file.</p></noscript>
+      <p class="note" id="message" role="status" aria-live="polite"></p>
+
+      <form class="panel controls" id="filters">
+        <label data-for="date">From<input type="date" name="from" min="%MIN%" max="%MAX%" /></label>
+        <label data-for="date">To<input type="date" name="to" min="%MIN%" max="%MAX%" /></label>
+        <label data-for="category">Category<select name="category">%CATEGORIES%</select></label>
+        <label data-for="region">Region<select name="region">%REGIONS%</select></label>
+        <label>Clear<button type="reset">Clear filters</button></label>
+      </form>
+      <div class="panel" id="nothing" hidden><p>No rows match these filters. Use "Clear filters".</p></div>
+
+      <div id="results">
+        <div class="cards" id="cards">%CARDS%</div>
+        <div class="charts" id="charts">%INSIGHTS%%CHARTS%</div>
+      </div>
+
+      <section class="panel">
+        <h2>All sales</h2>
+        <div class="row">
+          <input type="search" id="search" placeholder="Search" aria-label="Search the table" />
+          <button type="button" id="export">Download CSV</button>
+        </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Sales table"><table id="table">%TABLE%</table></div>
+        <div class="row">
+          <button type="button" id="prev" disabled>Previous</button>
+          <span id="page">%PAGE%</span>
+          <button type="button" id="next">Next</button>
+        </div>
+      </section>
     </main>
+    <footer>%CREDIT%</footer>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>
